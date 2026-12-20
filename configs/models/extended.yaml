@@ -1,0 +1,14 @@
+# Follow-up sensitivity experiment. Requires the fast extra.
+n_iterations: 6000
+burn_in: 1500
+n_chains: 4
+n_auxiliary: 5
+n_prior_draws: 512
+n_predictive: 256
+effect_interval: 5
+check_every: 50
+mh_steps: 4
+mh_proposal: preconditioned
+mh_scale: 2.4
+imputation_scale: 0.7
+backend: numba

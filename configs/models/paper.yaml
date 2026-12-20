@@ -1,0 +1,15 @@
+# Original Gibbs and predictive budgets with the executable-source comparison policy.
+policy: matlab
+n_iterations: 10000
+burn_in: 2000
+n_chains: 1
+n_auxiliary: 5
+n_prior_draws: 10000
+n_predictive: 1000
+effect_start: 2000
+effect_interval: 100
+initial_clusters: [2, 2, 2]
+mh_steps: 1
+mh_scale: 0.1
+imputation_scale: 0.1
+check_every: 100

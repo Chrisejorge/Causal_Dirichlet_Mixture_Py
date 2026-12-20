@@ -1,0 +1,8 @@
+scenario: synthetic_binary
+sizes: [300]
+replicates: [1, 2, 3, 4, 5]
+model_file: ../models/validation.yaml
+seed: 20261220
+jobs: 5
+checkpoint_interval: 100
+storage: standard

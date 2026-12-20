@@ -1,0 +1,11 @@
+# Registered representative evaluation. Same statistical code as the API.
+n_iterations: 1000
+burn_in: 300
+n_chains: 4
+n_auxiliary: 5
+n_prior_draws: 512
+n_predictive: 256
+effect_interval: 5
+check_every: 50
+mh_steps: 4
+imputation_scale: 0.7

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>CDP · Treatment effects across replicates</title>
+<style>
+:root{--ink:#163442;--muted:#496371;--rule:#cbd9dd;--page:#f4f7f7;--a:#066d75;--b:#7552ad;--warn:#a34321}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--page);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#123746;color:white}
+main,header>div{max-width:1350px;padding:0 4%;margin:auto}
+header>div,.line,nav,.controls,.key,.row,.legend{display:flex;align-items:center;gap:12px}
+header>div{height:52px;font-size:13px;letter-spacing:.02em}
+header strong{letter-spacing:.16em;border-right:1px solid #779399;padding-right:14px}
+header span:last-child{margin-left:auto;color:#c7e6e4}
+h1{font:normal clamp(28px,3vw,42px)/1.1 Georgia,serif;margin:25px 0 13px;letter-spacing:-.025em}
+h2{margin:0;font-size:18px;letter-spacing:-.02em}
+h3,.caption{font-size:11px;font-weight:700;letter-spacing:.085em;text-transform:uppercase;color:var(--muted);margin:0}
+p{margin:6px 0}
+a{color:var(--a);font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #147bca;outline-offset:2px}
+nav{border-bottom:1px solid var(--rule);gap:26px;flex-wrap:wrap}
+nav button{border:0;background:none;border-bottom:3px solid transparent;padding:10px 0;color:var(--muted);font-size:14px;font-weight:600}
+nav button[aria-pressed=true]{border-color:var(--a);color:var(--a)}
+nav a{margin-left:auto;font-size:13px}
+.controls{gap:16px;flex-wrap:wrap;margin:15px 0}
+label{display:grid;gap:4px}
+label:first-child{min-width:220px}
+select{border:1px solid #a8bdc4;background:white;border-radius:5px;font-size:14px;padding:8px 32px 8px 10px;min-width:110px}
+select:disabled{opacity:1;color:var(--ink);background:#eef3f4;cursor:default}
+#caution{flex:1;min-width:245px;font-size:13px;border-left:3px solid #cd744c;padding-left:12px;margin:12px 0 0 6px}
+.card{border:1px solid var(--rule);border-radius:9px;background:white;padding:19px 21px;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin:16px 0;align-items:start}
+.line{justify-content:space-between;flex-wrap:wrap}
+.muted,.explain{font-size:13px;color:var(--muted)}
+.explain{margin:10px 0 0}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px}
+th,td{border-bottom:1px solid #dce4e6;padding:6px 8px}
+th{font-size:12px;font-weight:500;color:var(--muted)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+tr:last-child td{border:0}
+td small{font-size:11px;color:var(--muted)}
+.strong{font-weight:700}
+.summary{padding:11px 20px}
+.summary td{font-size:15px;font-weight:600}
+.key,.legend{font-size:12px;color:var(--muted);gap:14px;flex-wrap:wrap}
+.key{margin:13px 0 5px}
+.key span,.legend span{display:inline-flex;gap:5px;align-items:center}
+.legend button{padding:2px 3px;background:white;border:1px solid transparent;border-radius:3px;font-size:12px}
+.legend button[aria-pressed=true],.legend button:hover{border-color:var(--a);color:var(--a)}
+.legend{gap:2px}
+.dot,.swatch{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:3px}
+.swatch{width:12px;height:3px;border-radius:0}
+.validated{color:var(--a)}.matlab{color:var(--b)}
+.dash{display:inline-block;border-bottom:2px dashed #374959;width:14px}
+#forest{margin:12px 0 3px}
+.row{display:grid;grid-template-columns:40px minmax(40px,1fr) 61px;width:100%;padding:0 6px;gap:12px;text-align:right;border:0;border-bottom:1px solid #edf1f1;background:white;font-size:13px}
+button.row:hover{background:#f2f7f8}
+button.row[aria-pressed=true]{background:#e4f2f2;box-shadow:inset 3px 0 var(--a)}
+.row.labels{font-size:11px;text-align:right;color:var(--muted);border:0;min-height:21px}
+.row b{font-weight:500}
+.row .flag{color:var(--warn);font-size:10px;font-weight:700;float:left}
+.row small{font-size:11px;color:var(--muted)}
+.values{display:grid;text-align:right;font-size:12px;font-weight:600;line-height:16px}
+.scale{position:relative;height:100%;display:grid;align-items:center}
+.band{position:relative;display:block;height:17px}
+.band:before,.band:after{content:'';position:absolute;top:50%;transform:translateY(-50%)}
+.band:before{left:var(--lo);width:var(--length);height:2px;background:currentColor}
+.band:after{left:var(--median);height:8px;width:8px;border-radius:50%;transform:translate(-50%,-50%);background:currentColor;box-shadow:0 0 0 1px white}
+.rule{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--ink);opacity:.82}
+.tick{width:1px;background:#e4ebed;position:absolute;top:0;bottom:0}
+.axislabel{position:absolute;font-size:11px;text-align:center;transform:translateX(-50%);top:3px}
+#bars{max-height:426px;overflow:auto;scrollbar-gutter:stable}
+#top,#bottom{overflow:hidden;scrollbar-gutter:stable}
+#bottom .row{height:23px}
+.excluded{color:#7b5d4f;background:#faf6f1;font-size:12px}
+.note{color:var(--warn);font-size:13px;font-weight:600}
+#chosen{position:sticky;top:10px}
+#chosen select{min-width:88px;font-size:13px;padding:4px 8px}
+#details td{padding-top:3px;padding-bottom:3px;font-size:13px}
+#details th{font-weight:600}
+.links{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;margin-top:10px}
+.links a{white-space:nowrap}
+#chart{height:150px;position:relative;margin:8px 0 6px}
+canvas{display:block;width:100%;height:100%}
+#tips{position:absolute;background:#153543;color:white;border-radius:5px;pointer-events:none;font-size:12px;padding:6px 9px;line-height:1.55;box-shadow:0 2px 12px #162f4330}
+footer{padding:5px 0 30px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+@media(max-width:935px){.layout{grid-template-columns:1fr}#chosen{position:static}#caution{flex-basis:100%;margin:0}nav a{margin-left:0}}
+@media(max-width:610px){header span:last-child{display:none}.card{padding:13px}.controls{gap:12px}label:first-child{min-width:100%}label{flex:1}select{padding-right:10px;width:100%}nav{gap:6px 16px;padding-bottom:7px}nav button{font-size:13px}nav a{font-size:12px}.row{grid-template-columns:30px 1fr 48px;gap:7px;padding:0 3px}.values{font-size:11px}.row .flag{font-size:9px}.key{gap:8px}.summary{padding:8px 12px}}
+@media(max-width:870px){#summary td{font-size:13px}#summary th{font-weight:600}.tablewrap td,.tablewrap th{padding-left:3px;padding-right:3px}}
+@media(max-width:460px){#details td,#summary td,.tablewrap th{white-space:normal;font-size:12px;line-height:1.5}.tablewrap table{table-layout:fixed}#details td:first-child,#details th:first-child{width:24%;text-align:left}.tablewrap .dot{display:none}#chosen select{width:auto}}
+@media print{body{background:white}main{padding:0}#bars{overflow:visible;max-height:none}#chosen{position:static}.layout{display:block}.card{break-inside:avoid}nav a,.links{display:none}button.row{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div><strong>CDP</strong><span>Causal Dirichlet Mixture</span><span>Scientific validation</span></div></header>
+<main>
+<h1>Treatment effects across replicates</h1>
+<noscript>Open this local report in a browser with JavaScript enabled. The source reports are available separately as Markdown.</noscript>
+<nav aria-label="Study">
+<button id="chains" aria-pressed="true">Four-chain study</button>
+<button id="paired" aria-pressed="false">Matched policies</button>
+<a id="source" href="#" target="_blank" rel="noopener">Study report ↗</a>
+</nav>
+<div class="controls">
+<label><span class="caption">Workflow</span><select id="scenario"></select></label>
+<label><span class="caption">Sample size</span><select id="n"></select></label>
+<label><span class="caption">Effect</span><select id="metric"></select></label>
+<p id="caution"></p>
+</div>
+<section class="card summary" aria-label="Aggregate statistics">
+<div class="tablewrap"><table id="summary"></table></div>
+</section>
+<div class="layout">
+<section class="card">
+<div class="line"><h2 id="forest-title">Posterior intervals</h2><span id="target" class="strong"></span></div>
+<div id="key" class="key"></div>
+<div id="forest"><div id="top"></div><div id="bars" aria-label="Select a replicate"></div><div id="bottom"></div></div>
+<p class="muted">Select a row to inspect a fit. Dots show medians and lines span the 95% equal-tailed intervals.</p>
+<p id="flags" class="explain"></p>
+</section>
+<section id="chosen" class="card">
+<div class="line">
+<h2 id="title" aria-live="polite"></h2><select id="replicate" aria-label="Replicate ID"></select>
+</div>
+<div class="tablewrap"><table id="details"></table></div>
+<p id="alerts" class="note"></p>
+<div class="line" style="margin-top:12px"><h3>Posterior draws by sweep</h3><div id="legend" class="legend"></div></div>
+<div id="chart"><canvas id="trace" role="img" aria-label="Causal effect samples by Gibbs iteration"></canvas><div id="tips" hidden></div></div>
+<p id="draws" class="muted"></p>
+<div id="files" class="links"></div>
+</section>
+</div>
+<footer>
+<p><strong>How to read this study</strong></p>
+<p>The estimate averages posterior medians across replicates. Bias subtracts the population target. Coverage counts 95% intervals containing that target. MCSE describes a posterior mean. ESS is the rank-based effective sample size.</p>
+<p>Small cohorts give imprecise coverage. A stable effect can coexist with slow mixing in the clusters. The full run reports include acceptance, likelihood and concentration diagnostics. The policy comparison measures several changes together. MATLAB execution and paper-level reproduction remain unverified.</p>
+<p>All chart data are embedded in this file. Links to individual reports and figures use the original CDP directory structure.</p>
+</footer>
+</main>
+<script type="application/json" id="payload">DATA_GOES_HERE</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const panels = JSON.parse($('payload').textContent);
+const labels = {validated:'Validated',matlab:'MATLAB policy'};
+const metrics = {ate:'Average treatment effect',rd:'Risk difference',relative_risk:'Relative risk'};
+const colors = ['#066d75','#7552ad','#c65325','#375ea5'];
+const number = (x,d=3) => x == null ? '—' : x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const count = x => number(x,0);
+const badge = name => '<span class="'+name+'"><i class="dot"></i>'+labels[name]+'</span>';
+const link = (url,label) => '<a target="_blank" rel="noopener" href="'+url+'">'+label+' ↗</a>';
+let mode = 'chains', panel, methods, effect, target, cases, replicate, currentPlot;
+function fill(id, pairs, prefer) {
+    const select = $(id);
+    select.replaceChildren(...pairs.map(([v,label])=>new Option(label,String(v))));
+    if (pairs.some(([v])=>String(v)===String(prefer))) select.value=String(prefer);
+    select.disabled=pairs.length===1;
+    return select.value;
+}
+function selectStudy(value){
+    mode=value;
+    for(const tab of ['paired','chains']) $(tab).setAttribute('aria-pressed',mode===tab);
+    const options=new Map(panels.filter(p=>p.mode===mode).map(p=>[p.scenario,p.name]));
+    fill('scenario',[...options],$('scenario').value||'scenario3');
+    selectScenario();
+}
+function selectScenario(){
+    const list=panels.filter(p=>p.mode===mode&&p.scenario===$('scenario').value);
+    fill('n',list.map(p=>[p.n,count(p.n)]),$('n').value);
+    selectSize();
+}
+function selectSize(){
+    panel=panels.find(p=>p.mode===mode&&p.scenario===$('scenario').value&&p.n===Number($('n').value));
+    const effects=panel.methods.validated.effects;
+    fill('metric',Object.keys(effects).map(k=>[k,metrics[k==='ate'&&effects.relative_risk?'rd':k]]),effect);
+    cases=Object.keys(panel.cases).map(Number).sort((a,b)=>a-b);
+    replicate=Number(fill('replicate',cases.map(i=>[i,'ID '+i]),replicate));
+    methods=mode==='chains'?['validated']:['validated','matlab'];
+    $('source').href='../'+panel.source+'/report.md';
+    render();
+}
+function table(id,headers,rows){
+    const row=(cells,tag)=>'<tr>'+cells.map(cell=>'<'+tag+'>'+cell+'</'+tag+'>').join('')+'</tr>';
+    if(id==='summary'&&compact.matches){
+        const cells=[headers,...rows];
+        const columns=headers.map((_,i)=>cells.map(r=>r[i]));
+        headers=columns.shift();
+        rows=columns;
+    }
+    $(id).innerHTML='<thead>'+row(headers,'th')+'</thead><tbody>'+rows.map(c=>row(c,'td')).join('')+'</tbody>';
+}
+function render(){
+    effect=$('metric').value;
+    const multi=mode==='chains', group=panel.methods.validated, summary=group.effects[effect];
+    target=summary.target;
+    const mask=panel.scenario.endsWith('_mar');
+    $('target').textContent='Target '+number(target);
+    $('caution').textContent=multi?
+        'Four chains per fit. '+summary.n_flagged+' of '+group.completed+' fits flagged for this effect. '+group.warnings+
+        ' raised a warning on at least one monitored quantity.':
+        'One chain and 81 effects per fit. R-hat is unavailable. Both policies run in Python.'+
+        (mask?' Only the MATLAB policy initializes from the hidden values.':'');
+    table('summary',['Policy','Fits','Estimate','Bias','RMSE','Empirical SD','Covered','Mean width','Median ESS','Max R-hat'],
+        methods.map(name=>{
+            const g=panel.methods[name], m=g.effects[effect];
+            return [badge(name),g.completed+'/'+g.attempted,number(m.mean_estimate),number(m.bias),number(m.rmse),
+                number(m.empirical_sd),Math.round(m.coverage*g.completed)+'/'+g.completed,number(m.interval_width),
+                count(m.ess_median),number(m.rhat_max,4)];
+        }));
+    $('key').innerHTML=methods.map(badge).join('')+'<span><i class="dash"></i>Population target</span>';
+    $('flags').textContent=multi?'▲ marks bulk ESS below 400, R-hat above 1.01 or a missing diagnostic for this effect.':
+        'All matched fits have fewer than 400 effective draws. Treat these intervals as descriptive.'+
+        (panel.scenario==='scenario3'&&panel.n===1000?' ID 4 has an incomplete source record.':'');
+    const all=Object.values(panel.cases).flatMap(pair=>methods.map(m=>pair[m].effects[effect]));
+    const lo=Math.min(target,...all.map(v=>v.lower)), hi=Math.max(target,...all.map(v=>v.upper));
+    const span=hi-lo||1, min=lo-span*.08, max=hi+span*.08;
+    const pos=v=>(v-min)/(max-min)*100;
+    const ticks=[0,.25,.5,.75,1].map(t=>lo+t*span);
+    const grid=ticks.map(t=>'<i class="tick" style="left:'+pos(t)+'%"></i>').join('')+
+        '<i class="rule" style="left:'+pos(target)+'%"></i>';
+    $('top').innerHTML='<div class="row labels"><span>ID</span><span></span><span>Median</span></div>';
+    $('bottom').innerHTML='<div class="row labels"><span></span><span class="scale">'+
+        ticks.map(t=>'<span class="axislabel" style="left:'+pos(t)+'%">'+number(t,span<1?2:1)+'</span>').join('')+
+        '</span><span></span></div>';
+    const bars=$('bars');
+    bars.replaceChildren();
+    for(let i=1;i<=cases.at(-1);i++){
+        if(!panel.cases[i]){
+            const empty=document.createElement('div');
+            empty.className='row excluded';
+            empty.innerHTML='<span>'+i+'</span><span>Excluded</span><span>—</span>';
+            bars.append(empty);
+            continue;
+        }
+        const values=methods.map(m=>panel.cases[i][m].effects[effect]);
+        const row=document.createElement('button');
+        row.className='row';
+        row.dataset.rep=i;
+        row.style.height=(multi?32:40)+'px';
+        row.setAttribute('aria-label','Replicate '+i+' · '+methods.map((m,j)=>labels[m]+' median '+number(values[j].median)).join(', '));
+        const flag=multi&&values[0].flag?'<span class="flag">▲</span>':'';
+        const bands=values.map((v,j)=>'<i class="band '+methods[j]+'" style="--lo:'+pos(v.lower)+'%;--length:'+
+            (pos(v.upper)-pos(v.lower))+'%;--median:'+pos(v.median)+'%"></i>');
+        const estimates=values.map((v,j)=>'<span class="'+methods[j]+'">'+number(v.median)+'</span>');
+        row.innerHTML='<b>'+flag+i+'</b><span class="scale">'+grid+bands.join('')+
+            '</span><span class="values">'+estimates.join('')+'</span>';
+        row.onclick=()=>choose(i);
+        bars.append(row);
+    }
+    choose(replicate);
+}
+function choose(i){
+    replicate=i;
+    $('replicate').value=String(i);
+    const pair=panel.cases[i], first=pair.validated;
+    for (const row of $('bars').querySelectorAll('button')){
+        const chosen=Number(row.dataset.rep)===i;
+        row.setAttribute('aria-pressed',chosen);
+        if(chosen){
+            const box=$('bars').getBoundingClientRect(), region=row.getBoundingClientRect();
+            if(region.top<box.top)$('bars').scrollTop+=region.top-box.top;
+            if(region.bottom>box.bottom)$('bars').scrollTop+=region.bottom-box.bottom;
+        }
+    }
+    const m=first.effects[effect];
+    $('title').textContent=m.code+' · Replicate '+i;
+    const measures=[
+        ['Median',v=>'<b>'+number(v.median)+'</b>'],
+        ['95% interval',v=>number(v.lower)+' to '+number(v.upper)],
+        ['Target covered',v=>v.covered?'Yes':'No'],
+        ['Mean ± SD',v=>number(v.mean)+' ± '+number(v.sd)],
+        ['Bulk / tail ESS',v=>count(v.ess)+' / '+count(v.ess_tail)],
+        ['R-hat',v=>number(v.rhat,4)],
+        ['MCSE',v=>number(v.mcse,4)]
+    ];
+    table('details',['Quantity',...methods.map(badge)],measures.map(([label,f])=>[label,...methods.map(name=>f(pair[name].effects[effect]))]));
+    $('alerts').textContent=mode==='chains'?(m.flag?'ESS or R-hat flagged this effect.':'')+
+        (first.warnings?' '+first.warnings+' warnings across the fit.':''):
+        'Median difference '+number(m.median-pair.matlab.effects[effect].median)+' · validated minus MATLAB policy';
+    $('draws').textContent=count(first.samples)+' evaluations per chain, sweeps '+count(first.first)+'–'+count(first.last)+
+        (first.missing?' · '+first.missing+' masked entries':'')+'. No smoothing.';
+    $('files').innerHTML=methods.map(name=>{
+        const run=pair[name], path='../../runs/'+run.id+'/';
+        return link(path+'report.md',labels[name]+' report')+(run.figure?link(path+'figures/diagnostics.png',labels[name]+' plots'):'');
+    }).join('');
+    const series=[];
+    for(const method of methods){
+        const run=pair[method], encoded=run.effects[effect].values;
+        const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)), view=new DataView(bytes.buffer);
+        for(let j=0;j<run.chains;j++){
+            const values=Array.from({length:run.samples},(_,i)=>view.getFloat64(8*(j*run.samples+i),true));
+            series.push({values,label:run.chains>1?'Chain '+(j+1):labels[method],color:colors[series.length]});
+        }
+    }
+    $('legend').replaceChildren();
+    series.forEach((s,index)=>{
+        const button=document.createElement('button');
+        button.setAttribute('aria-pressed',false);
+        button.title='Highlight '+s.label+' or click again to show all';
+        button.innerHTML='<i class="swatch" style="color:'+s.color+'"></i>'+s.label;
+        button.onclick=()=>{
+            currentPlot.focus=currentPlot.focus===index?null:index;
+            [...$('legend').children].forEach((b,j)=>b.setAttribute('aria-pressed',currentPlot.focus===j));
+            plot();
+        };
+        $('legend').append(button);
+    });
+    $('tips').hidden=true;
+    currentPlot={series,first};
+    plot();
+}
+function plot(hover){
+    const canvas=$('trace'), ctx=canvas.getContext('2d'), dpr=devicePixelRatio||1;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.scale(dpr,dpr);
+    const {series,first}=currentPlot, a=50,b=w-22,c=11,d=h-24;
+    const min=Math.min(target,...series.map(s=>Math.min(...s.values)));
+    const max=Math.max(target,...series.map(s=>Math.max(...s.values)));
+    const x=j=>a+(b-a)*j/(first.samples-1), y=v=>d-(d-c)*(v-min)/(max-min||1);
+    ctx.font='11px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';
+    function line(x1,y1,x2,y2,color){
+        ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    }
+    for (let t of [min,(min+max)/2,max]){
+        line(a,y(t),b,y(t),'#d9e5e8');
+        ctx.fillStyle='#47616f';ctx.fillText(number(t,max-min<.6?3:2),a-6,y(t));
+    }
+    ctx.textAlign='center';
+    for(let j of [0,Math.floor(first.samples/2),first.samples-1]){
+        const sweep=first.first+(first.last-first.first)*j/(first.samples-1);
+        ctx.fillText(count(sweep),x(j),h-9);
+    }
+    ctx.setLineDash([4,3]);
+    line(a,y(target),b,y(target),'#20313f');
+    ctx.setLineDash([]);
+    series.forEach((s,index)=>{
+        const focused=currentPlot.focus;
+        ctx.globalAlpha=focused==null?(series.length>2 ? .50 : .88):(index===focused?1:.06);
+        ctx.lineWidth=focused===index||series.length<3?1.4:.8;
+        ctx.strokeStyle=s.color;ctx.beginPath();
+        s.values.forEach((value,j)=>ctx.lineTo(x(j),y(value)));
+        ctx.stroke();
+    });
+    ctx.globalAlpha=1;ctx.lineWidth=1;
+    const tooltip=$('tips');
+    tooltip.hidden=hover==null;
+    if(hover==null)return;
+    const at=Math.max(0,Math.min(first.samples-1,Math.round((hover-a)/(b-a)*(first.samples-1))));
+    line(x(at),c,x(at),d,'#496371');
+    series.forEach(s=>{
+        ctx.fillStyle=s.color;
+        ctx.beginPath();ctx.arc(x(at),y(s.values[at]),3,0,2*Math.PI);ctx.fill();
+    });
+    const sweep=first.first+Math.round((first.last-first.first)*at/(first.samples-1));
+    tooltip.innerHTML='<b>Sweep '+count(sweep)+'</b><br>'+series.map(s=>s.label+' · '+number(s.values[at],4)).join('<br>');
+    tooltip.style.left=Math.max(0,Math.min(w-tooltip.offsetWidth,x(at)+(x(at)<w*.5?8:-tooltip.offsetWidth-8)))+'px';
+    tooltip.style.top='6px';
+}
+$('trace').onpointermove=e=>plot(e.offsetX);
+$('trace').onpointerleave=()=>plot();
+$('chains').onclick=()=>selectStudy('chains');
+$('paired').onclick=()=>selectStudy('paired');
+$('scenario').onchange=selectScenario;
+$('n').onchange=selectSize;
+$('metric').onchange=render;
+$('replicate').onchange=()=>choose(Number($('replicate').value));
+const compact=window.matchMedia('(max-width:870px)');
+compact.addEventListener('change',render);
+window.addEventListener('resize',()=>plot());
+selectStudy(mode);
+</script>
+</body>
+</html>

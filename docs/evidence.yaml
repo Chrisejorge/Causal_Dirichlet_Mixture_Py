@@ -1,0 +1,64 @@
+# Relative to CDP_HOME/comparisons. IDs locate the recorded experiments.
+registered:
+  scenario1: batch-20261220T145837Z-290228bc43604ee2
+  scenario1_mar: batch-20261220T145942Z-a004857859a2415b
+  scenario3: batch-20261220T150049Z-ce1e25d7dd9142da
+  synthetic_binary: batch-20261220T145842Z-d87c9cd122bd4e32
+  synthetic_mar: batch-20261220T150128Z-1d0eeee6498a4283
+  synthetic_continuous: batch-20261220T150425Z-e1593c6403cb40ae
+extended: extended-20261220T151005Z-e055b809bfcd4a9e
+single_start: single_start-20261220T151022Z-1f9252089fe64b47
+paired_initial: paired-20261220T150953Z-02543a5e58db490c
+paired: paired-20261220T151555Z-42dd6cb4aa914fc7
+panel: panel-20261220T151916Z-120c084c67234af5
+conditional: conditional-20261220T153729Z-3d0c4a3dfa9e4654
+thesis:
+  thesis_sim7: batch-20261220T154318Z-c854784bd4884792
+audit: audit-20261220T154101Z-d70756477f274926
+recovery: recovery-20261220T145754Z-4be0d1d1b8924225
+recovery_abrupt_numpy: recovery-20261220T154735Z-33abb7942aa541fc
+recovery_term_numpy: recovery-20261220T155345Z-9feb487a1f274c57
+recovery_kill_numba: recovery-20261220T155352Z-4d0db85becb24119
+grid_check: sizes-20261220T155335Z-e219441adafa4c7f
+validation: validation-20261220T155908Z-3f1e660422854cb2
+comparison: compare-20261220T155912Z-3b8d13ae212e4a30
+launchers: launchers-20261220T160050Z-7946790fb1d244e7
+parent: parent-20261220T160650Z-8eed7a81c361488c
+parent_panel: parent_panel-20261220T160937Z-53bb89277f3c445e
+outcome_partitions: outcome-partitions-20261220T161750Z-b54a97e32ce44c18
+imputation: imputation-20261220T162034Z-e2cfb96488e34df1
+treatment: batch-20261220T163508Z-d041e787f1124587
+treatment_panel: batch-20261220T163805Z-d7001ecee2704ea3
+release_term: recovery-20261220T164114Z-f6e822c3096e4a0c
+release_kill: recovery-20261220T164120Z-316dbba4df954ca3
+# These two groups are individual IDs relative to CDP_HOME/runs.
+quick_initial:
+  scenario1: run-20261220T145710Z-ba45b34b20ff4735
+  scenario1_mar: run-20261220T145717Z-5cfd4c43f4a148c5
+  scenario3: run-20261220T145723Z-956ca474657c4007
+quick_release:
+  scenario1: run-20261220T164121Z-6a6d833abcb14d00
+  scenario1_mar: run-20261220T164126Z-04c13eb174914d71
+  scenario3: run-20261220T164131Z-2122bfb5f3fd4bac
+treatment_partitions: treatment-partitions-20261220T164607Z-afb8ef921d454fd6
+sample_sizes: sample_sizes-20261220T164658Z-b3cffad3457f4aef
+octave_initial: octave-20261220T165523Z-81a727f1661c4c46
+octave_strict: octave-20261220T165659Z-27f323587be144f8
+octave_column: octave-column-20261220T165712Z-f084ec9fce6244aa
+octave_report: runtime-20261220T170130Z-fc70942230f24a97
+octave_assignment: octave-assignment-20261220T170532Z-d8cb16ceafb94f7b
+policy_comparison: policy-comparison-20261220T170841Z-94bb4774de2844cc
+effects_launchers: effects-20261220T171712Z-4403d3473f604c85
+sim7_budget:
+  validated: batch-20261220T171943Z-f71e3473c66e460a
+  matlab: batch-20261220T172045Z-dcffb80c6f914b8f
+thesis_tables: thesis-tables-20261220T172214Z-3c6815aab0c748a5
+octave_replay: octave-replay-20261220T173549Z-7407b91d559e49ca
+octave_control: octave-control-20261220T173854Z-f9e878385b2848b7
+control_precision: control-precision-20261220T174109Z-7585e26345b24761
+api_check: api-check-20261220T175803Z-2e96b50ad1314a15
+grid_recovery: grid-recovery-20261220T180225Z-be62087161f04106
+full_grid: full-grid-20261220T183728Z-70c22b3d812a47d5
+integrity: integrity-20261220T183754Z-60d0c8fc9bb34773
+effects: effects-20261220T183942Z-b9867955c6884486
+overview: overview-20261220T184006Z-a794aed9508f4a6f

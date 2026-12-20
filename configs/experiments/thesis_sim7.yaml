@@ -1,0 +1,9 @@
+# Independent four-covariate mixture described on printed page 77 of the thesis.
+scenario: thesis_sim7
+sizes: [100]
+replicates: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+model_file: ../models/extended.yaml
+seed: 20261220
+jobs: 3
+checkpoint_interval: 100
+storage: standard

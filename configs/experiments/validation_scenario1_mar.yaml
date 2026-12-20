@@ -1,0 +1,8 @@
+scenario: scenario1_mar
+sizes: [100]
+replicates: [1, 2, 3]
+model_file: ../models/validation.yaml
+seed: 20261220
+jobs: 3
+checkpoint_interval: 100
+storage: standard

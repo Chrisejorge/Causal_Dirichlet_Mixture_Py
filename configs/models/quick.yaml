@@ -1,0 +1,9 @@
+# Demonstration budget. This is not a convergence study.
+n_iterations: 120
+burn_in: 40
+n_chains: 2
+n_auxiliary: 5
+n_prior_draws: 128
+n_predictive: 100
+effect_interval: 4
+check_every: 20

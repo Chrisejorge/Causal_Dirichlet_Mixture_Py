@@ -1,0 +1,7 @@
+scenario: scenario1_mar
+sizes: [100]
+replicates: [1]
+model_file: ../models/quick.yaml
+seed: 42
+checkpoint_interval: 20
+storage: standard

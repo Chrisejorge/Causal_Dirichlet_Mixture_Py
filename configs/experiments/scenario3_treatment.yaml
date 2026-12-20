@@ -1,0 +1,13 @@
+# Prospective three-replicate comparison. Requires both fast and blocks.
+scenario: scenario3
+sizes: [250]
+replicates: [1, 2, 3]
+seed: 20261220
+model_file: ../models/extended.yaml
+model:
+  new_leaf: conditional
+  parent_move_interval: 10
+  treatment_move_interval: 10
+jobs: 3
+checkpoint_interval: 100
+storage: standard
